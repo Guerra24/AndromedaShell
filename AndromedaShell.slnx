@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="AndromedaShell/AndromedaShell.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Deploy />
+  </Project>
+  <Project Path="UndockedDevKit.Projection/UndockedDevKit.Projection.csproj" />
+  <Project Path="UndockedDevKit.Wrapper/UndockedDevKit.Wrapper.vcxproj" Id="9cf1fc5b-3761-446c-bbfc-f20061559c5b" />
+  <Project Path="Windows.Internal.Projection/Windows.Internal.Projection.csproj" Id="22750645-446f-4a27-bb69-6488d7f9060e" />
+</Solution>

@@ -10,7 +10,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
     <WindowsSdkPackageVersion>10.0.26100.87</WindowsSdkPackageVersion>
-    <CsWinRTExcludes>Windows;Microsoft;WindowsUdk.System.UserProfile</CsWinRTExcludes>
+    <CsWinRTExcludes>Windows;Microsoft;WindowsUdk.System.UserProfile.IUserSetupManager;WindowsUdk.System.UserProfile.UserSetupManager</CsWinRTExcludes>
     <CsWinRTIncludes>WindowsUdk;UndockedDevKit</CsWinRTIncludes>
     <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
   </PropertyGroup>
