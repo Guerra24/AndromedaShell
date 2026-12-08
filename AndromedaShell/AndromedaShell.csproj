@@ -35,7 +35,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
     <CsWinRTEnableManifestFreeActivation>false</CsWinRTEnableManifestFreeActivation>
-    <AddMicrosoftVCLibsDesktopSDKReference>true</AddMicrosoftVCLibsDesktopSDKReference>
+    <AddMicrosoftVCLibsDesktopSDKReference>false</AddMicrosoftVCLibsDesktopSDKReference>
     <DefineConstants>DISABLE_XAML_GENERATED_MAIN;$(DefineConstants)</DefineConstants>
     <Features>runtime-async=on</Features>
     <UseOptimizedPublish>false</UseOptimizedPublish><!-- Workaround -->

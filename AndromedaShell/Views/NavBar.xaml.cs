@@ -128,14 +128,24 @@ public sealed partial class NavBar : Grid
         }
     }
 
-    private LRESULT WindowSubclassProc(HWND hWnd, uint uMsg, WPARAM wParam, LPARAM lParam, nuint uIdSubclass, nuint dwRefData)
+    private unsafe LRESULT WindowSubclassProc(HWND hWnd, uint uMsg, WPARAM wParam, LPARAM lParam, nuint uIdSubclass, nuint dwRefData)
     {
         switch (uMsg)
         {
             case WM.WM_MOUSEACTIVATE:
+
+                RECT client = new();
+
+                GetClientRect(hWnd, &client);
+
+                var pos = (LPARAM)GetMessagePos();
+                POINT cursor = new(GET_X_LPARAM(pos), GET_Y_LPARAM(pos));
+
+                ScreenToClient(hWnd, &cursor);
+
                 if (Service.TaskView[monitor.MonitorId].IsVisible ||
                     shellStart.Visibility == ViewVisibility.Visible ||
-                    shellSearch.Visibility == ViewVisibility.Visible)
+                    shellSearch.Visibility == ViewVisibility.Visible || cursor.x < client.right / 3)
                 {
                     return MA.MA_NOACTIVATE;
                 }
@@ -152,11 +162,11 @@ public sealed partial class NavBar : Grid
                         case ABN_FULLSCREENAPP:
                             if (lParam == 1)
                             {
-                                SetWindowPos((HWND)window.WindowHandle.Value, HWND.HWND_BOTTOM, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
+                                SetWindowPos(hWnd, HWND.HWND_BOTTOM, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
                             }
                             else
                             {
-                                SetWindowPos((HWND)window.WindowHandle.Value, HWND.HWND_TOPMOST, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
+                                SetWindowPos(hWnd, HWND.HWND_TOPMOST, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
                             }
                             break;
                     }
@@ -166,8 +176,9 @@ public sealed partial class NavBar : Grid
         return DefSubclassProc(hWnd, uMsg, wParam, lParam);
     }
 
-    private void Button_Click(object sender, RoutedEventArgs e)
+    private async void Button_Click(object sender, RoutedEventArgs e)
     {
+        //Service.Positioner.Shutdown();
         XamlApplication.Close();
     }
 
@@ -219,6 +230,9 @@ public sealed partial class NavBar : Grid
 
     private async void Start_Click(object sender, RoutedEventArgs e)
     {
+        if (Service.TaskView[monitor.MonitorId].IsVisible)
+            Service.TaskView[monitor.MonitorId].Hide();
+
         if (shellStart.Visibility == ViewVisibility.Hidden)
             await shellStart.TryShowAsync(new ShowShellViewOptions // Doesn't work
             {
@@ -248,6 +262,9 @@ public sealed partial class NavBar : Grid
 
     private async void Search_Click(object sender, RoutedEventArgs e)
     {
+        if (Service.TaskView[monitor.MonitorId].IsVisible)
+            Service.TaskView[monitor.MonitorId].Hide();
+
         if (shellSearch.Visibility == ViewVisibility.Hidden)
             await shellSearch.TryShowAsync(new ShowShellViewOptions
             {

@@ -54,12 +54,12 @@ public sealed partial class TaskViewApp : UserControl
         e.Handled = true;
     }
 
-    private void TaskViewApp_ManipulationCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
+    private async void TaskViewApp_ManipulationCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
     {
         if (e.Cumulative.Translation.Y >= 300f)
         {
-            Data.CloseWindow();
             e.Handled = true;
+            await Data.CloseWindow();
         }
         else if (e.Cumulative.Translation.Y > 0)
         {

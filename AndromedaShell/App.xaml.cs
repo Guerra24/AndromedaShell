@@ -50,6 +50,8 @@ public partial class App : Application
         monitorCollection.DisplayMonitorInfoAdded += DisplayMonitorInfoAdded;
         monitorCollection.DisplayMonitorInfoRemoved += DisplayMonitorInfoRemoved;
 
+        //Service.Positioner.Start();
+
         var window = XamlWindow.Current;
 
         window.TitleBar.ExtendViewIntoTitleBar = true;
@@ -103,7 +105,7 @@ public partial class App : Application
             }),
             XamlApplication.CreateNewWindow(new WindowCreationOptions
             {
-                ExtendedStyles = WindowExtendedStyles.Topmost | WindowExtendedStyles.NoRedirectionBitmap | WindowExtendedStyles.ToolWindow,
+                ExtendedStyles = WindowExtendedStyles.Topmost | WindowExtendedStyles.NoActivate | WindowExtendedStyles.NoRedirectionBitmap | WindowExtendedStyles.ToolWindow,
                 Styles = WindowStyles.Popup,
             }, (p) =>
             {

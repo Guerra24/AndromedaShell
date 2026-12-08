@@ -1,7 +1,7 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using AndromedaShell.Models;
+﻿using AndromedaShell.Models;
 using AndromedaShell.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using TerraFX.Interop.Windows;
@@ -9,6 +9,7 @@ using UndockedDevKit.Wrapper;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Management.Deployment;
+using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Hosting;
 using Windows.UI.Xaml.Media.Imaging;
@@ -20,6 +21,7 @@ namespace AndromedaShell.ViewModels.Items;
 public partial class TaskViewAppViewModel : ObservableObject
 {
 
+    private readonly CoreDispatcher Dispatcher;
     private readonly TaskViewViewModel TaskViewViewModel;
 
     [ObservableProperty]
@@ -32,12 +34,12 @@ public partial class TaskViewAppViewModel : ObservableObject
     public partial double Width { get; private set; }
 
     private DuplicateVisual? duplicateVisual;
-    private PackageManager packageManager;
+    private static PackageManager packageManager = new();
 
-    public TaskViewAppViewModel()
+    public TaskViewAppViewModel(CoreDispatcher dispatcher)
     {
+        Dispatcher = dispatcher;
         TaskViewViewModel = Service.TaskView[Service.Monitor.Value!.MonitorId];
-        packageManager = new();
     }
 
     public async void Load(TaskViewAppEntry? app, UIElement preview)
@@ -74,27 +76,51 @@ public partial class TaskViewAppViewModel : ObservableObject
         if (icon != null)
         {
             Icon = new();
-            await Icon.SetBitmapAsync(icon);
+            try
+            {
+                await Icon.SetBitmapAsync(icon);
+            }
+            catch
+            {
+
+            }
         }
     }
 
     [RelayCommand]
-    public void CloseWindow()
+    public async Task CloseWindow(bool delay = false)
     {
         if (TaskViewAppEntry == null)
             return;
 
-        ShowWindow(TaskViewAppEntry.Handle, SW.SW_MINIMIZE);
+        var index = TaskViewViewModel.AppList.IndexOf(TaskViewAppEntry);
+        var app = TaskViewAppEntry;
 
         TaskViewViewModel.AppList.Remove(TaskViewAppEntry);
 
-        PostMessageW(TaskViewAppEntry.Handle, WM.WM_CLOSE, 0, 0);
+        if (delay)
+            await Task.Delay(250);
+
+        var result = await Task.Run(() =>
+        {
+            SetLastError(0);
+            ShowWindow(TaskViewAppEntry.Handle, SW.SW_MINIMIZE);
+            SendMessageW(TaskViewAppEntry.Handle, WM.WM_CLOSE, 0, 0);
+            var error = GetLastError();
+
+            return error == ERROR_SUCCESS;
+        });
 
         TaskViewAppEntry = null;
         duplicateVisual?.Dispose();
         duplicateVisual = null;
         Icon?.Dispose();
         Icon = null;
+
+        if (!result)
+        {
+            await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => TaskViewViewModel.AppList.Insert(index, app));
+        }
     }
 
     private async Task<SoftwareBitmap?> LoadAppIcon(HWND hwnd)

@@ -21,6 +21,7 @@ public class Service
 
         collection.AddSingleton<SettingsStorageService>();
         collection.AddSingleton<SettingsService>();
+        //collection.AddSingleton<Internal.Positioner>();
 
         collection.AddTransient((s) => XamlWindow.Current.Dispatcher);
         collection.AddTransient((s) => XamlWindow.Current.DispatcherQueue);
@@ -35,5 +36,6 @@ public class Service
 
     public static StatusBarViewModel StatusBarViewModel => Services.GetRequiredService<StatusBarViewModel>();
     public static TaskViewViewModel TaskViewViewModel => Services.GetRequiredService<TaskViewViewModel>();
+    //public static Internal.Positioner Positioner => Services.GetRequiredService<Internal.Positioner>();
 
 }

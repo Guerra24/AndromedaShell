@@ -1,7 +1,6 @@
 ﻿using AndromedaShell.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using TerraFX.Interop.Windows;
 using Windows.Devices.Radios;
 using Windows.Globalization.DateTimeFormatting;
 using Windows.UI.Core;

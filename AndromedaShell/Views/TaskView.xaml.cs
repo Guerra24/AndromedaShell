@@ -19,6 +19,8 @@ namespace AndromedaShell.Views;
 public sealed partial class TaskView : Grid
 {
 
+    private static AnimationBuilder FadeInDesktop = AnimationBuilder.Create().Opacity(to: 1, duration: TimeSpan.FromMilliseconds(120), easingMode: EasingMode.EaseIn);
+    private static AnimationBuilder FadeOutDesktop = AnimationBuilder.Create().Opacity(to: 0, duration: TimeSpan.FromMilliseconds(120), easingMode: EasingMode.EaseIn);
     private static AnimationBuilder FadeIn = AnimationBuilder.Create().Opacity(to: 1, duration: TimeSpan.FromMilliseconds(400), easingMode: EasingMode.EaseIn);
     private static AnimationBuilder FadeOut = AnimationBuilder.Create().Opacity(to: 0, duration: TimeSpan.FromMilliseconds(400), easingMode: EasingMode.EaseOut);
 
@@ -58,7 +60,7 @@ public sealed partial class TaskView : Grid
         var work = monitor.MonitorWorkRect();
         var workUnscaled = monitor.WorkArea;
 
-        SetWindowPos((HWND)window.WindowHandle.Value, HWND.NULL, (int)workUnscaled.X, (int)workUnscaled.Y, 0, 0, SWP.SWP_NOSIZE | SWP.SWP_NOZORDER | SWP.SWP_NOACTIVATE);
+        SetWindowPos((HWND)window.WindowHandle.Value, HWND.HWND_TOPMOST, (int)workUnscaled.X, (int)workUnscaled.Y, 0, 0, SWP.SWP_NOSIZE | SWP.SWP_NOACTIVATE);
         window.Resize((float)work.Width, (float)work.Height);
 
         desktop = WindowThumbnailGenerator.GetDesktopBackgroundThumbnail(window.WindowHandle, window.Compositor, area.Width, area.Height);
@@ -69,6 +71,8 @@ public sealed partial class TaskView : Grid
 
         desktop.Visual.Offset = new((float)(virtualLeft - work.Left), (float)(virtualTop - work.Top), 0);
         desktop.Visual.Scale = new(scale, scale, 1.0f);
+
+        ElementCompositionPreview.GetElementVisual(Desktop).Opacity = 0.0f;
 
         ElementCompositionPreview.SetElementChildVisual(Desktop, desktop.Visual);
 
@@ -98,6 +102,9 @@ public sealed partial class TaskView : Grid
                 await Task.Delay(5);
 
                 window.Show();
+
+                await FadeInDesktop.StartAsync(Desktop);
+
                 FadeIn.Start(Apps);
 
                 var targetVisual = ElementCompositionPreview.GetElementVisual(targetElement);
@@ -144,12 +151,16 @@ public sealed partial class TaskView : Grid
             }
         }
         window.Show();
+        await FadeInDesktop.StartAsync(Desktop);
+
         FadeIn.Start(Apps);
     }
 
     private async Task HideTaskView(TaskViewAppEntry? app)
     {
         var task = FadeOut.StartAsync(Apps);
+
+        UndockedDevKit.Wrapper.DuplicateVisual? thumbnail = null;
 
         if (app != null)
         {
@@ -163,7 +174,7 @@ public sealed partial class TaskView : Grid
 
                 var scaledSource = new Size(factory.SourceSize.Width / monitor.RawPixelsPerViewPixel, factory.SourceSize.Height / monitor.RawPixelsPerViewPixel);
 
-                using var thumbnail = factory.CreateVisual(window.Compositor, scaledSource);
+                thumbnail = factory.CreateVisual(window.Compositor, scaledSource);
 
                 var relativeX = factory.SourceBounds.X / monitor.RawPixelsPerViewPixel - window.Bounds.X;
                 var relativeY = factory.SourceBounds.Y / monitor.RawPixelsPerViewPixel - window.Bounds.Y;
@@ -214,7 +225,10 @@ public sealed partial class TaskView : Grid
 
         await task;
 
+        await FadeOutDesktop.StartAsync(Desktop);
+
         window.Hide();
+        thumbnail?.Dispose();
         ElementCompositionPreview.SetElementChildVisual(Foreground, null);
         ElementCompositionPreview.SetElementChildVisual(Desktop, null);
         desktop?.Dispose();

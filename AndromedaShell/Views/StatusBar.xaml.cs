@@ -14,7 +14,7 @@ using static TerraFX.Interop.Windows.Windows;
 
 namespace AndromedaShell.Views;
 
-public sealed partial class StatusBar : Grid
+public sealed partial class StatusBar : UserControl
 {
     public static readonly int AppBarHeight = 36;
     private static readonly uint AppBarEdge = ABE_TOP;
@@ -49,6 +49,8 @@ public sealed partial class StatusBar : Grid
 
         Data.OneHandedModeChanged += OneHandedModeChanged;
 
+        VisualStateManager.GoToState(this, type.ToString(), true);
+
         window.SafeShutdown(Dispose);
     }
 
@@ -78,27 +80,33 @@ public sealed partial class StatusBar : Grid
 
     private LRESULT WindowSubclassProc(HWND hWnd, uint uMsg, WPARAM wParam, LPARAM lParam, nuint uIdSubclass, nuint dwRefData)
     {
-        if (uMsg == appBarMessage)
+        switch (uMsg)
         {
-            switch (wParam)
-            {
-                case ABN_POSCHANGED:
-                    var rect = monitor.MonitorRect();
-                    window.PositionAppBar(monitor, Data.OneHanded ? (float)rect.Height / 2f : AppBarHeight, AppBarEdge);
-                    return TRUE;
-                case ABN_FULLSCREENAPP:
-                    if (lParam == 1)
+            case WM.WM_MOUSEACTIVATE:
+                return MA.MA_NOACTIVATE;
+            default:
+                if (uMsg == appBarMessage)
+                {
+                    switch (wParam)
                     {
-                        SetWindowPos((HWND)window.WindowHandle.Value, HWND.HWND_BOTTOM, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
+                        case ABN_POSCHANGED:
+                            var rect = monitor.MonitorRect();
+                            window.PositionAppBar(monitor, Data.OneHanded ? (float)rect.Height / 2f : AppBarHeight, AppBarEdge);
+                            return TRUE;
+                        case ABN_FULLSCREENAPP:
+                            if (lParam == 1)
+                            {
+                                SetWindowPos(hWnd, HWND.HWND_BOTTOM, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
+                            }
+                            else
+                            {
+                                SetWindowPos(hWnd, HWND.HWND_TOPMOST, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
+                            }
+                            break;
                     }
-                    else
-                    {
-                        SetWindowPos((HWND)window.WindowHandle.Value, HWND.HWND_TOPMOST, 0, 0, 0, 0, SWP.SWP_NOMOVE | SWP.SWP_NOSIZE);
-                    }
-                    break;
-            }
+                }
+                break;
         }
-
         return DefSubclassProc(hWnd, uMsg, wParam, lParam);
     }
 

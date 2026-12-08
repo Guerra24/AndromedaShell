@@ -1,6 +1,7 @@
 ﻿using System.Windows.Input;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Markup;
 
 namespace AndromedaShell.Extensions;
 
@@ -19,4 +20,22 @@ public class ListViewExt : DependencyObject
     }
 
     public static ICommand GetItemClickCommand(ListView listView) => (ICommand)listView.GetValue(ItemClickCommandProperty);
+}
+
+[MarkupExtensionReturnType(ReturnType = typeof(bool))]
+public partial class TrueExtension : MarkupExtension
+{
+    protected override object ProvideValue()
+    {
+        return true;
+    }
+}
+
+[MarkupExtensionReturnType(ReturnType = typeof(bool))]
+public partial class FalseExtension : MarkupExtension
+{
+    protected override object ProvideValue()
+    {
+        return false;
+    }
 }

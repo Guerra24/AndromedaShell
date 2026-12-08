@@ -73,7 +73,7 @@ public static class XamlWindowExtensions
         SHAppBarMessage(ABM.ABM_SETPOS, &abd);
 
         window.Resize((right - left) / scale, height);
-        SetWindowPos(hwnd, HWND.NULL, abd.rc.left, abd.rc.top, 0, 0, SWP.SWP_NOSIZE | SWP.SWP_NOZORDER | SWP.SWP_NOACTIVATE);
+        SetWindowPos(hwnd, HWND.HWND_TOPMOST, abd.rc.left, abd.rc.top, 0, 0, SWP.SWP_NOSIZE | SWP.SWP_NOACTIVATE);
     }
 
     public static Rect MonitorRect(this DisplayMonitorInfo monitor, float? scale = null)
